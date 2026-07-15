@@ -27,7 +27,7 @@ export default function About() {
               <img
                 src={profile.photoUrl}
                 alt={profile.name}
-                className="w-full aspect-square object-cover grayscale hover:grayscale-0 transition-all duration-500"
+                className="w-full aspect-square object-cover"
               />
             </div>
           </motion.div>
