@@ -49,7 +49,11 @@ export default function Hero() {
               Baixar currículo
             </a>
             <a
-              href={`mailto:${profile.email}`}
+              href="#contato"
+              onClick={(e) => {
+                e.preventDefault()
+                document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' })
+              }}
               className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-line text-fog font-mono text-sm hover:border-cyan hover:text-cyan transition-colors"
             >
               <Mail size={16} />

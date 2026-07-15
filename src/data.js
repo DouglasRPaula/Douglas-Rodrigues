@@ -1,13 +1,20 @@
+// Static imports so Vite resolves these to hashed, base-aware URLs at build
+// time — string paths like "/foto.jpg" break once deployed under a
+// sub-path (e.g. GitHub Pages' /Douglas-Rodrigues/ base).
+import resumeUrl from './assets/douglas-rodrigues.pdf'
+import photoUrl from './assets/foto.jpg'
+
 export const profile = {
   name: 'Douglas Rodrigues',
   title: 'Desenvolvedor Web',
   email: 'douglasrodriguesdepaula@hotmail.com',
   phone: '(31) 98243-5169',
+  whatsapp: 'https://wa.me/5531982435169',
   location: 'Belo Horizonte, MG',
   linkedin: 'https://linkedin.com/in/douglasrp/',
   linkedinLabel: 'linkedin.com/in/douglasrp',
-  resumeUrl: '/douglas-rodrigues.pdf',
-  photoUrl: '/foto.jpg',
+  resumeUrl,
+  photoUrl,
   summary:
     '5 anos de experiência no setor de tecnologia. Domínio em back-end e front-end com Java, JavaScript e ecossistema Node.js. Especialista na criação de aplicações web escaláveis. Vivência prática na estruturação de bancos de dados relacionais e não-relacionais, além de integrações automatizadas.',
   education: [

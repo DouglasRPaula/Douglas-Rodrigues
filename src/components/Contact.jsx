@@ -1,24 +1,44 @@
+import { useState } from 'react'
+import emailjs from '@emailjs/browser'
 import { motion } from 'framer-motion'
-import { Mail, MapPin, Phone, Send } from 'lucide-react'
+import { CheckCircle2, Loader2, Mail, MapPin, Phone, Send, XCircle } from 'lucide-react'
 import SectionHeading from './SectionHeading.jsx'
 import LinkedinIcon from './icons/LinkedinIcon.jsx'
 import { profile } from '../data.js'
 import useDevMode from '../hooks/useDevMode.jsx'
 import { devOutline, devTagClass } from '../lib/devFrame.js'
+import { EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID } from '../lib/emailConfig.js'
 
 export default function Contact() {
   const { devMode } = useDevMode()
+  const [status, setStatus] = useState('idle') // idle | sending | success | error
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    const form = new FormData(e.target)
-    const subject = encodeURIComponent(`Contato via portfólio — ${form.get('name')}`)
-    const body = encodeURIComponent(
-      `${form.get('message')}\n\n— ${form.get('name')} (${form.get('email')})`
-    )
-    // TODO: Integrate reCAPTCHA before dispatching the message — this mailto
-    // fallback has no bot protection since it never touches a server.
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`
+    setStatus('sending')
+
+    const form = e.target
+    const data = new FormData(form)
+
+    // TODO: Integrate reCAPTCHA before dispatching the message, so this
+    // request can't be automated by bots once it hits EmailJS.
+    try {
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        {
+          from_name: data.get('name'),
+          from_email: data.get('email'),
+          message: data.get('message'),
+        },
+        { publicKey: EMAILJS_PUBLIC_KEY }
+      )
+      setStatus('success')
+      form.reset()
+    } catch (err) {
+      console.error('EmailJS error:', err)
+      setStatus('error')
+    }
   }
 
   return (
@@ -40,7 +60,13 @@ export default function Contact() {
             className="space-y-4"
           >
             <ContactRow icon={Mail} label="Email" value={profile.email} href={`mailto:${profile.email}`} />
-            <ContactRow icon={Phone} label="Telefone" value={profile.phone} href={`tel:+55${profile.phone.replace(/\D/g, '')}`} />
+            <ContactRow
+              icon={Phone}
+              label="WhatsApp"
+              value={profile.phone}
+              href={profile.whatsapp}
+              external
+            />
             <ContactRow icon={MapPin} label="Localização" value={profile.location} />
             <ContactRow
               icon={LinkedinIcon}
@@ -59,17 +85,56 @@ export default function Contact() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="space-y-6"
           >
-            <Field name="name" label="Nome" placeholder="Seu nome" required />
-            <Field name="email" type="email" label="Email" placeholder="voce@email.com" required />
-            <Field name="message" label="Mensagem" placeholder="Como posso ajudar?" textarea required />
+            <Field name="name" label="Nome" placeholder="Seu nome" required disabled={status === 'sending'} />
+            <Field
+              name="email"
+              type="email"
+              label="Email"
+              placeholder="voce@email.com"
+              required
+              disabled={status === 'sending'}
+            />
+            <Field
+              name="message"
+              label="Mensagem"
+              placeholder="Como posso ajudar?"
+              textarea
+              required
+              disabled={status === 'sending'}
+            />
 
-            <button
-              type="submit"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-cyan text-ink font-mono text-sm font-semibold hover:bg-emerald transition-colors"
-            >
-              <Send size={15} />
-              Enviar mensagem
-            </button>
+            <div className="flex items-center gap-4">
+              <button
+                type="submit"
+                disabled={status === 'sending'}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-cyan text-ink font-mono text-sm font-semibold hover:bg-emerald transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {status === 'sending' ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin" />
+                    Enviando...
+                  </>
+                ) : (
+                  <>
+                    <Send size={15} />
+                    Enviar mensagem
+                  </>
+                )}
+              </button>
+
+              {status === 'success' && (
+                <span className="flex items-center gap-1.5 text-sm text-emerald font-mono">
+                  <CheckCircle2 size={15} />
+                  Enviado!
+                </span>
+              )}
+              {status === 'error' && (
+                <span className="flex items-center gap-1.5 text-sm text-rose-400 font-mono">
+                  <XCircle size={15} />
+                  Falhou, tente de novo.
+                </span>
+              )}
+            </div>
           </motion.form>
         </div>
       </div>
@@ -89,13 +154,13 @@ function ContactRow({ icon: Icon, label, value, href, external }) {
   )
   if (!href) return content
   return (
-    <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}>
+    <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
       {content}
     </a>
   )
 }
 
-function Field({ name, label, placeholder, type = 'text', textarea, required }) {
+function Field({ name, label, placeholder, type = 'text', textarea, required, disabled }) {
   const Tag = textarea ? 'textarea' : 'input'
   return (
     <label className="block">
@@ -107,8 +172,9 @@ function Field({ name, label, placeholder, type = 'text', textarea, required }) 
         type={textarea ? undefined : type}
         placeholder={placeholder}
         required={required}
+        disabled={disabled}
         rows={textarea ? 4 : undefined}
-        className="w-full bg-transparent border-0 border-b border-line focus:border-cyan outline-none py-2 text-fog placeholder:text-mist/50 transition-colors resize-none"
+        className="w-full bg-transparent border-0 border-b border-line focus:border-cyan outline-none py-2 text-fog placeholder:text-mist/50 transition-colors resize-none disabled:opacity-50"
       />
     </label>
   )
