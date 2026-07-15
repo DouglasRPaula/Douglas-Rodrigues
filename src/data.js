@@ -19,7 +19,7 @@ export const profile = {
     'Estudante de Ciência da Computação com 5 anos de experiência no setor de tecnologia, atuando como Desenvolvedor Full Stack. Sólido domínio em desenvolvimento back-end e front-end, com vivência prática em Java, JavaScript. Conhecimento na criação e manutenção de aplicações web escaláveis utilizando frameworks e bibliotecas como React, Express e Ext JS. Possuo forte vivência em modelagem e estruturação de bancos de dados relacionais e não-relacionais, com ênfase em PostgreSQL, e MongoDB, além de arquitetura de integrações automatizadas via N8N. Habituado a atuar em ambientes ágeis, focando em boas práticas.',
   education: [
     { title: 'Ciência da Computação', meta: 'Descomplica — Previsão: 2027' },
-    { title: 'Inglês Avançado', meta: 'Nível C1' },
+    { title: 'Inglês Intermediário', meta: 'Nível C1' },
   ],
 }
 
