@@ -30,7 +30,7 @@ export default function Arcade() {
           <div className="flex items-center gap-2 px-5 py-4 border-b border-line bg-panel-2">
             <Gamepad2 size={16} className="text-cyan" />
             <p className="font-mono text-xs text-mist tracking-widest uppercase">
-              douglas-arcade v1.0
+              Arcade v1.0
             </p>
             <div className="ml-auto flex gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-line" />

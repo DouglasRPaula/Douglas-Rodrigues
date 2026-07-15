@@ -35,8 +35,7 @@ export default function Hero() {
             {profile.title}
           </h2>
           <p className="mt-6 max-w-md text-mist leading-relaxed">
-            Construindo aplicações web escaláveis com Java, JavaScript e o
-            ecossistema Node.js — do banco de dados à interface.
+            Construindo aplicações web escaláveis com Java, JavaScript — do banco de dados à interface.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-4">
